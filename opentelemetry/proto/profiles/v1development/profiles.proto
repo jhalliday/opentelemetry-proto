@@ -114,7 +114,9 @@ option go_package = "go.opentelemetry.io/proto/otlp/profiles/v1development";
 //   allows for _index fields pointing into the dictionary to use a 0 pointer
 //   value to indicate 'null' / 'not set'. Unless otherwise defined, a 'zero
 //   value' message value is one with all default field values, so as to
-//   minimize wire encoded size.
+//   minimize wire encoded size. Field requirements on dictionary element
+//   messages apply to non-sentinel entries (index >= 1) and do not apply to
+//   index 0.
 //
 // - There SHOULD NOT be duplicate items in a dictionary. The identity of a
 //   dictionary item is based on its value, recursively as needed. If a particular
@@ -694,7 +696,7 @@ message KeyValueAndUnit {
 //
 // [Since v1.13.0]
 message OriginalPayload {
-  // The file or buffer content
+  // The file or buffer content. MUST be non-empty.
   //
   // [Since v1.13.0]
   bytes content = 1;
@@ -704,7 +706,8 @@ message OriginalPayload {
   //
   // [Since v1.13.0]
   repeated int32 attribute_indices = 2;
-  // The format of content. The known values are defined by the
+  // Index into ProfilesDictionary.string_table for the format of content.
+  // MUST reference a non-empty string. The known values are defined by the
   // OpenTelemetry specification, e.g. "jfr", "pprof", "linux_perf".
   //
   // [Since v1.13.0]
